@@ -17,12 +17,28 @@ class ControllerReader:
         self.onboard_button2 = Pin(btn2_pin, Pin.IN, Pin.PULL_DOWN)
 
     def poll(self, state: InputContainer) -> InputContainer:
+        #Constants for mapping of axis values
+        IN_MIN = 0
+        IN_MAX = 65535
+        OUT_MIN = 10
+        OUT_MAX = 170
+        
+        #Read the button states
         state.onboard_btn1 = self.onboard_button1.value()
         state.onboard_btn2 = self.onboard_button2.value()
         
         #Normalize active-low joystick button to 0 = pressed, 1 = released
         state.joy_stick_btn = 0 if self.joystick_button.value() == 0 else 1
-        state.joy_stick_x = self.x_axis.read_u16()
-        state.joy_stick_y = self.y_axis.read_u16()
         
+        #Read the value of the axis and map to a degree
+        x_axis_value = self.x_axis.read_u16()
+        y_axis_value = self.y_axis.read_u16()
+        state.joy_stick_x = int(self.map_axis_value(x_axis_value, IN_MIN, IN_MAX, OUT_MIN, OUT_MAX))
+        state.joy_stick_y = int(self.map_axis_value(y_axis_value, IN_MIN, IN_MAX, OUT_MIN, OUT_MAX))
+        
+        #Return the updated state of the controller
         return state
+    
+    def map_axis_value(self, x: int, in_min: int, in_max: int, out_min: int, out_max) -> float:
+        #Map the read values of the joystick to an actual degree value
+        return ((x - in_min) * (out_max - out_min) / in_max - in_min) + out_min
