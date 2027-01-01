@@ -9,12 +9,14 @@ class ControllerReader:
         joy_btn_pin: int = 22,
         btn1_pin: int = 6,
         btn2_pin: int = 7,
+        red_led_pin: int = 8
     ):
         self.x_axis = ADC(x_adc_pin)
         self.y_axis = ADC(y_adc_pin)
         self.joystick_button = Pin(joy_btn_pin, Pin.IN, Pin.PULL_UP)
         self.onboard_button1 = Pin(btn1_pin, Pin.IN, Pin.PULL_UP)
         self.onboard_button2 = Pin(btn2_pin, Pin.IN, Pin.PULL_UP)
+        self.red_led = Pin(red_led_pin, Pin.OUT)
 
     def poll(self, state: InputContainer) -> InputContainer:
         #Constants for mapping of axis values
@@ -43,3 +45,13 @@ class ControllerReader:
     def map_axis_value(self, x: int, in_min: int, in_max: int, out_min: int, out_max) -> float:
         #Map the read values of the joystick to an actual degree value
         return ((x - in_min) * (out_max - out_min) / in_max - in_min) + out_min
+    
+    def turn_led_on(self):
+        self.red_led.on()
+        
+    def turn_led_off(self):
+        self.red_led.off()
+        
+    def system_shutdown(self):
+        #Expected to expand
+        self.turn_led_off()

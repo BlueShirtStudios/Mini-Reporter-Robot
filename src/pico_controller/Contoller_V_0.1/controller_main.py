@@ -12,15 +12,26 @@ async def input_loop(reader: ControllerReader, state: InputContainer, period_ms:
 
 async def main() -> None:
     #Define all our objects
-    state = InputContainer()
-    reader = ControllerReader()
-    ble = BleControllerServer()
+    try:
+        state = InputContainer()
+        reader = ControllerReader()
+        ble = BleControllerServer()
+        
+        #Turn on the LED on the controller
+        reader.turn_led_on()
 
-    #Run our two actions as coroutines
-    await asyncio.gather(
-        input_loop(reader, state, period_ms=20),
-        ble.serve(state, period_ms=100),
-    )
+        #Run our two actions as coroutines
+        await asyncio.gather(
+            input_loop(reader, state, period_ms=20),
+            ble.serve(state, period_ms=100),
+        )
+        
+    except KeyboardInterrupt:
+        print("Keyboard Interrupt Trigger.")
+        
+    finally:
+        reader.turn_led_off()
+        reader.system_shutdown()
 
 #Entry point for the application
 asyncio.run(main())
