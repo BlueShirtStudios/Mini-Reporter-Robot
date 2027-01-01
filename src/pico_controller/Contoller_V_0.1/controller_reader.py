@@ -7,14 +7,14 @@ class ControllerReader:
         x_adc_pin: int = 1,
         y_adc_pin: int = 0,
         joy_btn_pin: int = 22,
-        btn1_pin: int = 9,
-        btn2_pin: int = 10,
+        btn1_pin: int = 6,
+        btn2_pin: int = 7,
     ):
         self.x_axis = ADC(x_adc_pin)
         self.y_axis = ADC(y_adc_pin)
         self.joystick_button = Pin(joy_btn_pin, Pin.IN, Pin.PULL_UP)
-        self.onboard_button1 = Pin(btn1_pin, Pin.IN, Pin.PULL_DOWN)
-        self.onboard_button2 = Pin(btn2_pin, Pin.IN, Pin.PULL_DOWN)
+        self.onboard_button1 = Pin(btn1_pin, Pin.IN, Pin.PULL_UP)
+        self.onboard_button2 = Pin(btn2_pin, Pin.IN, Pin.PULL_UP)
 
     def poll(self, state: InputContainer) -> InputContainer:
         #Constants for mapping of axis values
@@ -37,6 +37,7 @@ class ControllerReader:
         state.joy_stick_y = int(self.map_axis_value(y_axis_value, IN_MIN, IN_MAX, OUT_MIN, OUT_MAX))
         
         #Return the updated state of the controller
+        print(f"{state.onboard_btn1} | {state.onboard_btn2} | {state.joy_stick_btn} | {state.joy_stick_x}")
         return state
     
     def map_axis_value(self, x: int, in_min: int, in_max: int, out_min: int, out_max) -> float:
